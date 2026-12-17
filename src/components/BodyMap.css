@@ -1,0 +1,62 @@
+.bodymap-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+
+.bodymap figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+}
+
+.bodymap figcaption {
+  font-size: var(--t-xs);
+  color: var(--ink-soft);
+  margin-top: var(--s-1);
+}
+
+.bodymap-figure {
+  width: 100%;
+  max-height: 440px;
+  overflow: visible;
+}
+
+.bodymap--compact .bodymap-figure {
+  max-height: 300px;
+}
+
+.bodymap-silhouette {
+  fill: var(--body);
+}
+
+.bodymap-base {
+  fill: var(--muscle-idle);
+  stroke: var(--body-line);
+  stroke-width: 1;
+}
+
+.bodymap-fill {
+  stroke: none;
+  pointer-events: none;
+}
+
+.bodymap-muscle {
+  cursor: pointer;
+  outline: none;
+}
+
+.bodymap-muscle:hover .bodymap-base,
+.bodymap-muscle:focus-visible .bodymap-base,
+.bodymap-muscle.is-active .bodymap-base {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.bodymap-readout {
+  margin: var(--s-2) 0 0;
+  text-align: center;
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+  min-height: 1.5em;
+}

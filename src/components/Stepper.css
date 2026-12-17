@@ -1,0 +1,49 @@
+.stepper {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.stepper-btn {
+  border: none;
+  background: var(--panel-2);
+  width: 2.25rem;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+}
+
+.stepper-btn:hover {
+  color: var(--ink);
+}
+
+.stepper-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--t-md);
+  font-weight: 700;
+  padding: 0.3rem 0;
+}
+
+.stepper-input:focus {
+  outline: none;
+}
+
+.stepper-suffix {
+  font-size: var(--t-xs);
+  color: var(--ink-soft);
+  padding-right: var(--s-2);
+}

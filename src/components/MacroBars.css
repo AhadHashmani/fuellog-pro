@@ -1,0 +1,66 @@
+.macros {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.macros-kcal {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.macros-kcal-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--t-2xl);
+  line-height: 1;
+}
+
+.macros--large .macros-kcal-num {
+  font-size: var(--t-3xl);
+}
+
+.macros-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.macros-track--kcal {
+  height: 12px;
+}
+
+.macros-fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+}
+
+.macros-list {
+  margin: var(--s-2) 0 0;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.macros-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: var(--s-1);
+}
+
+.macros-row dt {
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+.macros-row dd {
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+}
+
+.macros-row .macros-track {
+  grid-column: 1 / -1;
+}

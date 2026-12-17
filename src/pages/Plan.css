@@ -1,0 +1,148 @@
+.page-head {
+  display: grid;
+  gap: var(--s-2);
+  margin-bottom: var(--s-6);
+  max-width: 64ch;
+}
+
+.page-head h1 {
+  font-size: var(--t-3xl);
+  font-weight: 800;
+  line-height: 0.9;
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--s-6);
+  align-items: start;
+}
+
+.plan-days {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.plan-day-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+  padding-bottom: var(--s-2);
+  border-bottom: 2px solid var(--ink);
+}
+
+.plan-day-head h2 {
+  font-size: var(--t-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.plan-today {
+  font-family: var(--font-body);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+
+.plan-day-stats {
+  font-size: var(--t-sm);
+}
+
+.plan-rest {
+  width: 100%;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: var(--s-4);
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.plan-rest:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.plan-balance {
+  position: sticky;
+  top: var(--s-5);
+}
+
+.plan-balance h2 {
+  font-size: var(--t-lg);
+}
+
+.plan-balance-note {
+  font-size: var(--t-sm);
+  margin: var(--s-2) 0 var(--s-4);
+}
+
+.balance {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-4);
+}
+
+.balance-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: var(--s-1);
+}
+
+.balance-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 600;
+}
+
+.balance-status {
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+}
+
+.balance-status.is-under {
+  color: var(--plate-red);
+}
+
+.balance-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.balance-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.balance-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  opacity: 0.9;
+}
+
+@media (max-width: 1100px) {
+  .plan-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-balance {
+    position: static;
+    order: -1;
+  }
+}
