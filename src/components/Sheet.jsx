@@ -7,20 +7,38 @@ import './Sheet.css'
 function Sheet({ open, onClose, title, children }) {
   const panelRef = useRef(null)
 
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose }, [onClose])
+
   useEffect(() => {
     if (!open) return
     const lastFocus = document.activeElement
+    const frame = requestAnimationFrame(() => {
+      if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus()
+    })
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close.current()
+      if (e.key !== 'Tab') return
+      const panel = panelRef.current
+      const controls = [...panel.querySelectorAll('button, input, select, a[href]')].filter((el) => !el.disabled && el.offsetWidth)
+      const first = controls[0], last = controls.at(-1)
+      if (e.shiftKey && [first, panel].includes(document.activeElement)) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first?.focus()
+      }
     }
     document.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
     return () => {
+      cancelAnimationFrame(frame)
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
       lastFocus?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   return (
     <AnimatePresence>
@@ -34,7 +52,7 @@ function Sheet({ open, onClose, title, children }) {
             exit={{ opacity: 0 }}
           />
           <motion.div
-            ref={panelRef}
+            ref={panelRef} tabIndex={-1}
             className="sheet"
             role="dialog"
             aria-modal="true"

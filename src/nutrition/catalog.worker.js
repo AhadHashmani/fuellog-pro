@@ -32,7 +32,8 @@ self.onmessage = async ({ data: { id, query, limit } }) => {
       self.postMessage({ id, foods: line ? [parseProduct(line)] : [], more: false })
       return
     }
-    const terms = searchText(query).split(' ')
+    const terms = searchText(query).split(' ').map((word) => word.length > 3 ? word.replace(/s$/, '') : word)
+    const order = query ? (a, b) => a.rank - b.rank : (a, b) => a.line.localeCompare(b.line)
     const results = []
     let total = 0
     for (let i = 0; i < count; i += 4) {
@@ -47,10 +48,10 @@ self.onmessage = async ({ data: { id, query, limit } }) => {
           results.push({ line, rank: text.length + (text.startsWith(terms[0]) ? 0 : 1000) })
         }
       }
-      results.sort((a, b) => a.rank - b.rank)
+      results.sort(order)
       results.splice(limit)
-      self.postMessage({ id, foods: results.map(({ line }) => parseProduct(line)), more: total > limit, loading: i + 4 < count })
     }
+    self.postMessage({ id, foods: results.map(({ line }) => parseProduct(line)), more: total > limit })
   } catch {
     self.postMessage({ id, error: true })
   }

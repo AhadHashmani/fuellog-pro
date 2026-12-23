@@ -13,7 +13,7 @@ const MACROS = [
 function MacroBars({ meals, goals, large = false }) {
   const t = mealTotals(meals)
   const left = goals.kcal - t.kcal
-  const kcalPct = Math.min(1, t.kcal / goals.kcal)
+  const kcalPct = Math.min(1, t.kcal / Math.max(goals.kcal, 1))
 
   return (
     <div className={'macros' + (large ? ' macros--large' : '')}>
@@ -35,7 +35,7 @@ function MacroBars({ meals, goals, large = false }) {
 
       <dl className="macros-list">
         {MACROS.map((m) => {
-          const pct = Math.min(1, t[m.key] / goals[m.key])
+          const pct = Math.min(1, t[m.key] / Math.max(goals[m.key], 1))
           return (
             <div key={m.key} className="macros-row">
               <dt>{m.label}</dt>

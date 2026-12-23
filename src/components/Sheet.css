@@ -55,3 +55,7 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+.sheet:focus { outline: none; }
+.sheet-header { flex-shrink: 0; }
+.sheet-body { overscroll-behavior: contain; }

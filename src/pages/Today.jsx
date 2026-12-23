@@ -7,20 +7,21 @@ import MacroBars from '../components/MacroBars'
 import Count from '../components/Count'
 import Icon from '../components/Icon'
 import { useOpenPicker } from '../components/picker-context'
-import { DAYS, DAY_NAMES, muscleSets, todayIndex, useStore, useTodayMeals, volume } from '../store/store'
+import { DAYS, DAY_NAMES, muscleSets, todayIndex, useStore, useLocalDay, volume } from '../store/store'
 import './Today.css'
 
 function Today() {
   const { state } = useStore()
   const openPicker = useOpenPicker()
-  const meals = useTodayMeals()
+  const day = useLocalDay()
+  const meals = state.meals.filter((m) => m.date === day)
   const [mapMode, setMapMode] = useState('planned')
   const t = todayIndex()
   const session = state.plan[t]
   const done = session.filter((e) => e.done).length
   const pct = session.length ? done / session.length : 0
   const sets = muscleSets(state.plan, { doneOnly: mapMode === 'done' })
-  const [dateLabel] = useState(() => new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' }))
+  const dateLabel = new Date(day + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
 
   return (
     <div className="today">
@@ -29,6 +30,7 @@ function Today() {
           <p className="today-date muted">{dateLabel}</p>
           <h1 className="today-title">{DAY_NAMES[t]}</h1>
         </div>
+        <Link className="btn photo-cta today-scan" to="/app/fuel?scan=meal"><Icon name="camera" size={19} />Scan meal</Link>
         <div className="today-summary">
           {session.length ? (
             <p>
@@ -105,7 +107,7 @@ function Today() {
           <BodyMap sets={sets} />
         </section>
 
-        <section className="panel" aria-labelledby="fuel-title">
+        <section className="panel today-fuel" aria-labelledby="fuel-title">
           <div className="panel-title">
             <h2 id="fuel-title">Fuel today</h2>
             <Link to="/app/fuel" className="muted">

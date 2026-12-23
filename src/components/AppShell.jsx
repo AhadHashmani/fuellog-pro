@@ -30,7 +30,7 @@ function AppShell() {
   useEffect(() => {
     const onKey = (e) => {
       const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)
-      if (!typing && !e.metaKey && !e.ctrlKey && e.key.toLowerCase() === 'n') {
+      if (!document.querySelector('[role="dialog"]') && !typing && !e.metaKey && !e.ctrlKey && e.key.toLowerCase() === 'n') {
         e.preventDefault()
         openPicker()
       }
@@ -87,6 +87,7 @@ function AppShell() {
               <button
                 className="btn-icon"
                 onClick={() => {
+                  if (!window.confirm('Replace your training plan with the demo week? Your food log and targets will stay.')) return
                   reset()
                   toast({ message: 'Demo week restored' })
                 }}
@@ -113,9 +114,9 @@ function AppShell() {
           </AnimatePresence>
         </main>
 
-        <button className="fab" onClick={() => openPicker()} aria-label="Add exercise">
+        {location.pathname.replace(/\/$/, '') !== '/app/fuel' && <button className="fab" onClick={() => openPicker()} aria-label="Add exercise">
           <Icon name="plus" size={24} />
-        </button>
+        </button>}
       </div>
 
       <ExercisePicker key={picker.key} open={picker.open} onClose={closePicker} defaultDay={picker.day} />

@@ -1,6 +1,6 @@
 .today-head {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: end;
   gap: var(--s-6);
   margin-bottom: var(--s-6);
@@ -165,11 +165,12 @@
 
 @media (max-width: 599px) {
   .today-head {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr auto;
     gap: var(--s-3);
   }
 
   .today-summary {
+    grid-column: 1 / -1;
     justify-items: start;
     text-align: left;
   }
@@ -181,4 +182,18 @@
   .weekstrip {
     gap: 2px;
   }
+}
+
+.today .today-scan { color: #192638; border-color: #96c949; justify-self: start; align-self: center; background: #c3f570; }
+@media (max-width: 1100px) {
+  .today-fuel { grid-row: 2; }
+  .today-head { gap: 1rem; }
+}
+@media (max-width: 850px), (min-width: 1024px) and (max-width: 1100px) {
+  .today-head { grid-template-columns: 1fr auto; }
+  .today-summary { grid-column: 1 / -1; justify-items: start; text-align: left; }
+}
+@media (max-width: 450px) {
+  .today-scan { padding: .6rem .5rem; font-size: .85rem; }
+  .today-title { font-size: 11vw; }
 }

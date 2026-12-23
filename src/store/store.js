@@ -1,7 +1,7 @@
-import { useCallback, useContext } from 'react'
-import { StoreContext } from './context'
-import { EXERCISE_BY_ID } from '../data/exercises'
-import { MUSCLES } from '../data/muscles'
+import { useCallback, useContext, useEffect, useState } from 'react'
+import { StoreContext } from './context.js'
+import { EXERCISE_BY_ID } from '../data/exercises.js'
+import { MUSCLES } from '../data/muscles.js'
 
 export const STORAGE_KEY = 'fuellog-pro-v2'
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -9,7 +9,7 @@ export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'
 
 // Monday = 0 … Sunday = 6
 export const todayIndex = () => (new Date().getDay() + 6) % 7
-export const dateKey = (d = new Date()) => d.toISOString().slice(0, 10)
+export const dateKey = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
 const uid = () => Math.random().toString(36).slice(2, 10)
 
 function entry(exId, sets, reps, weight, done = false) {
@@ -36,16 +36,6 @@ function demoPlan() {
       return entry(exId, sets, reps, weight, done)
     })
   })
-}
-
-function demoMeals() {
-  const today = dateKey()
-  const m = (slot, name, kcal, protein, carbs, fat) => ({ id: uid(), date: today, slot, name, kcal, protein, carbs, fat })
-  return [
-    m('Breakfast', 'Oats with banana', 390, 11, 72, 7),
-    m('Breakfast', 'Whey shake', 120, 24, 3, 1),
-    m('Lunch', 'Burrito bowl', 640, 38, 70, 22),
-  ]
 }
 
 // Ten past weeks of training volume, trending up toward this week's full plan (about 31,000 kg)
@@ -79,7 +69,8 @@ function demoStreak() {
 function initialState() {
   return {
     plan: demoPlan(),
-    meals: demoMeals(),
+    meals: [],
+    savedFoods: [],
     goals: { kcal: 2600, protein: 170, carbs: 290, fat: 80 },
     history: demoHistory(),
     streak: demoStreak(),
@@ -90,7 +81,7 @@ function initialState() {
 export function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    if (saved && Array.isArray(saved.plan) && saved.plan.length === 7) return saved
+    if (saved && Array.isArray(saved.plan) && saved.plan.length === 7) return { savedFoods: [], ...saved }
   } catch {
     // ignore unreadable storage and start fresh
   }
@@ -140,6 +131,10 @@ export function reducer(state, action) {
     }
     case 'addMeal':
       return { ...state, meals: [...state.meals, { id: uid(), date: dateKey(), ...action.meal }] }
+    case 'editMeal':
+      return { ...state, meals: state.meals.map((meal) => meal.id === action.meal.id ? action.meal : meal) }
+    case 'setSavedFoods':
+      return { ...state, savedFoods: action.foods }
     case 'removeMeal':
       return { ...state, meals: state.meals.filter((m) => m.id !== action.id) }
     case 'restoreMeal':
@@ -149,7 +144,7 @@ export function reducer(state, action) {
     case 'setTheme':
       return { ...state, theme: action.theme }
     case 'reset':
-      return { ...initialState(), theme: state.theme }
+      return { ...state, plan: demoPlan(), history: demoHistory(), streak: demoStreak() }
     default:
       return state
   }
@@ -208,10 +203,18 @@ export function mealTotals(meals) {
   )
 }
 
-export function useTodayMeals() {
-  const { state } = useStore()
-  const today = dateKey()
-  return state.meals.filter((m) => m.date === today)
+export function useLocalDay() {
+  const [day, setDay] = useState(() => dateKey())
+  useEffect(() => {
+    const refresh = () => setDay(dateKey())
+    const timer = setInterval(refresh, 30000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+  return day
 }
 
 export function useActions() {
@@ -224,6 +227,8 @@ export function useActions() {
     restoreExercise: useCallback((p) => dispatch({ type: 'restoreExercise', ...p }), [dispatch]),
     moveExercise: useCallback((id, day) => dispatch({ type: 'moveExercise', id, day }), [dispatch]),
     addMeal: useCallback((meal) => dispatch({ type: 'addMeal', meal }), [dispatch]),
+    editMeal: useCallback((meal) => dispatch({ type: 'editMeal', meal }), [dispatch]),
+    setSavedFoods: useCallback((foods) => dispatch({ type: 'setSavedFoods', foods }), [dispatch]),
     removeMeal: useCallback((id) => dispatch({ type: 'removeMeal', id }), [dispatch]),
     restoreMeal: useCallback((meal) => dispatch({ type: 'restoreMeal', meal }), [dispatch]),
     setGoals: useCallback((goals) => dispatch({ type: 'setGoals', goals }), [dispatch]),

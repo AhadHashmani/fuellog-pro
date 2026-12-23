@@ -13,3 +13,20 @@ export const FOODS = [
 ]
 
 export const SLOTS = ['Breakfast', 'Lunch', 'Dinner', 'Snacks']
+
+// A small instant shelf while the full FoodData Central catalog loads on demand.
+export const PACKAGED = [
+  ['Doritos · Nacho Cheese', '028400174657', '28 g', 150, 2, 18, 8],
+  ['Fairlife · Strawberry Nutrition Shake', '811620023009', '340 ml', 150, 30, 3, 2.5],
+  ['Clif Bar · Chocolate Chip', '722252512161', '68 g', 250, 10, 43, 6],
+  ['Chobani · Strawberry Greek Yogurt', '818290011329', '150 g', 120, 12, 18, 0],
+  ['Cheetos · Puffs', '028400025409', '28 g', 160, 2, 16, 10],
+  ['Cheez-It · White Cheddar', '024100116225', '30 g', 150, 3, 18, 7],
+  ["Lay's · Classic Potato Chips", '028400097802', '28 g', 160, 2, 15, 10],
+  ['Oreo · Chocolate Sandwich Cookies', '044000029517', '34 g', 160, 1, 25, 7],
+  ['Quest · Cookies & Cream Protein Bar', '888849009312', '60 g', 190, 21, 21, 8],
+  ['Cheerios · Caramel', '016000443297', '27 g', 100, 2, 22, 1.5],
+  ['Doritos · Cool Ranch', '028400300513', '28 g', 150, 2, 18, 8],
+  ['Clif Bar · Chocolate Brownie', '722252313249', '68 g', 250, 10, 43, 6],
+  ['Chobani · Peach Greek Yogurt', '818290013569', '170 g', 139, 13, 21, 0],
+].map(([name, code, serving, kcal, protein, carbs, fat]) => ({ name, code, serving, kcal, protein, carbs, fat, source: 'USDA' }))
