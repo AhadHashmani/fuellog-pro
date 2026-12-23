@@ -35,13 +35,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Test
+        run: npm test
+
       - name: Build
         run: npm run build
-
-      # GitHub Pages shows 404.html for unknown paths, so this lets
-      # React Router handle pages like /fuellog/workouts on refresh
-      - name: Add 404 fallback for React Router
-        run: cp dist/index.html dist/404.html
 
       - name: Upload the build
         uses: actions/upload-pages-artifact@v3
