@@ -51,11 +51,23 @@ const references = [
 ]
 
 export function parseSurvey(text) {
-  return text.trim().split('\n').map((line) => {
-    const [key, name, label, grams, kcal, protein, carbs, fat] = line.split('\t')
-    return { id: +key, name, label: label.replace(', NFS', ''), grams: +grams, text: searchText(name),
-      kcal: +kcal, protein: +protein, carbs: +carbs, fat: +fat }
-  })
+  return text
+    .trim()
+    .split('\n')
+    .map((line) => {
+      const [key, name, label, grams, kcal, protein, carbs, fat] = line.split('\t')
+      return {
+        id: +key,
+        name,
+        label: label.replace(', NFS', ''),
+        grams: +grams,
+        text: searchText(name),
+        kcal: +kcal,
+        protein: +protein,
+        carbs: +carbs,
+        fat: +fat,
+      }
+    })
 }
 
 let catalog
@@ -64,7 +76,8 @@ export function loadSurvey() {
     .then(async (response) => {
       if (!response.ok) throw Error('Missing survey')
       return parseSurvey(await response.text())
-    }).catch((error) => {
+    })
+    .catch((error) => {
       catalog = undefined
       throw error
     })
@@ -82,21 +95,28 @@ export function searchSurvey(rows, query, limit = 30) {
   if (!term) return []
   const words = term.split(' ')
   const rank = (r) => (r.text.startsWith(term) ? 0 : 1000) + r.text.length
-  return rows.filter((r) => words.every((word) => r.text.includes(word)))
-    .sort((a, b) => rank(a) - rank(b)).slice(0, limit).map((row) => servingFor(row))
+  return rows
+    .filter((r) => words.every((word) => r.text.includes(word)))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, limit)
+    .map((row) => servingFor(row))
 }
 
 export function suggestions(rows, labels) {
-  return unique(labels.flatMap((label) => {
-    const term = searchText(label)
-    const match = references.find(([pattern]) => pattern.test(term))
-    if (match) {
-      const [, id, ...portionInfo] = match
-      const row = rows.find((r) => r.id === id)
-      if (row) return [servingFor(row, ...portionInfo)]
-    }
-    const candidates = rows.filter(({ text }) => text === term || text.startsWith(term + ' ') || text.startsWith(term + 's '))
-    candidates.sort((a, b) => a.text.length - b.text.length)
-    return candidates.length ? [servingFor(candidates[0])] : []
-  })).slice(0, 3)
+  return unique(
+    labels.flatMap((label) => {
+      const term = searchText(label)
+      const match = references.find(([pattern]) => pattern.test(term))
+      if (match) {
+        const [, id, ...portionInfo] = match
+        const row = rows.find((r) => r.id === id)
+        if (row) return [servingFor(row, ...portionInfo)]
+      }
+      const candidates = rows.filter(
+        ({ text }) => text === term || text.startsWith(term + ' ') || text.startsWith(term + 's '),
+      )
+      candidates.sort((a, b) => a.text.length - b.text.length)
+      return candidates.length ? [servingFor(candidates[0])] : []
+    }),
+  ).slice(0, 3)
 }

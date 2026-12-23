@@ -37,7 +37,10 @@ export default function Scan({ barcode, saved, onManual, ...review }) {
   const active = useRef(true)
   useEffect(() => {
     active.current = true
-    return () => { active.current = false; worker.current?.terminate() }
+    return () => {
+      active.current = false
+      worker.current?.terminate()
+    }
   }, [])
 
   function lookup(value) {
@@ -104,7 +107,12 @@ export default function Scan({ barcode, saved, onManual, ...review }) {
       setLabels(names)
       setChoices(matches)
       setSelected(matches[0])
-      if (!matches.length) setError(names.length ? 'No close nutrition match for “' + names[0] + '”. Search for a similar food.' : 'No clear food match. Try a closer shot of one dish or search below.')
+      if (!matches.length)
+        setError(
+          names.length
+            ? 'No close nutrition match for “' + names[0] + '”. Search for a similar food.'
+            : 'No clear food match. Try a closer shot of one dish or search below.',
+        )
     } catch {
       setError('Photo analysis couldn’t start. Check your connection and browser support, or add the food manually.')
     } finally {
@@ -112,33 +120,121 @@ export default function Scan({ barcode, saved, onManual, ...review }) {
     }
   }
 
-  return <div className="scan">
-    {preview && <img className="scan-preview" src={preview} alt="Your selected photo" />}
-    <p className="muted">{barcode ? 'Center the full barcode with the bars upright. Leave space on both sides.' : 'Fill the frame with one dish. The photo stays on this device and is discarded after review.'}</p>
-    <div className="capture">
-      <input hidden ref={camera} type="file" accept="image/*" capture="environment" onChange={analyze} />
-      <input hidden ref={upload} type="file" accept="image/*" onChange={analyze} />
-      <button className="btn btn-primary" disabled={!!busy} onClick={() => camera.current.click()}><Icon name="camera" size={18} />Take photo</button>
-      <button className="btn btn-ghost" disabled={!!busy} onClick={() => upload.current.click()}><Icon name="image" size={18} />Upload</button>
+  return (
+    <div className="scan">
+      {preview && <img className="scan-preview" src={preview} alt="Your selected photo" />}
+      <p className="muted">
+        {barcode
+          ? 'Center the full barcode with the bars upright. Leave space on both sides.'
+          : 'Fill the frame with one dish. The photo stays on this device and is discarded after review.'}
+      </p>
+      <div className="capture">
+        <input hidden ref={camera} type="file" accept="image/*" capture="environment" onChange={analyze} />
+        <input hidden ref={upload} type="file" accept="image/*" onChange={analyze} />
+        <button className="btn btn-primary" disabled={!!busy} onClick={() => camera.current.click()}>
+          <Icon name="camera" size={18} />
+          Take photo
+        </button>
+        <button className="btn btn-ghost" disabled={!!busy} onClick={() => upload.current.click()}>
+          <Icon name="image" size={18} />
+          Upload
+        </button>
+      </div>
+      {barcode && (
+        <form
+          className="code-search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            lookup(code.trim())
+          }}
+        >
+          <input
+            className="input"
+            disabled={!!busy}
+            aria-label="Barcode number"
+            placeholder="UPC or EAN"
+            inputMode="numeric"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value)
+              setSelected(null)
+              setError('')
+            }}
+          />
+          <button className="btn btn-ghost" disabled={!!busy}>
+            Look up
+          </button>
+        </form>
+      )}
+      {busy && (
+        <p role="status" className="scan-busy">
+          {busy}
+        </p>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {!barcode && preview && !busy && rows.length > 0 && (
+        <>
+          {!!choices.length && (
+            <>
+              <p className="field-label">Possible matches · USDA estimates</p>
+              {choices.map((food) => (
+                <button
+                  key={food.name}
+                  className="candidate"
+                  aria-pressed={selected === food}
+                  onClick={() => {
+                    setSelected(food)
+                    setQuery('')
+                  }}
+                >
+                  <strong>{food.name}</strong>
+                  <span>
+                    {food.serving} · {food.kcal} kcal · {food.protein} g protein
+                  </span>
+                </button>
+              ))}
+            </>
+          )}
+          <input
+            type="search"
+            className="input"
+            aria-label="Find another food"
+            placeholder="Find another food"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {query &&
+            searchSurvey(rows, query, 5).map((f, i) => (
+              <button
+                className="candidate"
+                key={i}
+                onClick={() => {
+                  setQuery('')
+                  setSelected(f)
+                  setError('')
+                }}
+              >
+                {f.name} · {f.serving}
+              </button>
+            ))}
+          {selected && (
+            <p className="food-meta">
+              Check the food and portion. A photo can’t measure weight or account for hidden ingredients.
+            </p>
+          )}
+        </>
+      )}
+      {selected && <Review key={selected.name + selected.serving} food={selected} {...review} />}
+      {!busy && (
+        <button
+          className="text-link"
+          onClick={() =>
+            onManual({ name: labels[0] || '', code: /^([0-9]{8}|[0-9]{12,14})$/.test(code) ? code : undefined })
+          }
+        >
+          Enter manually
+        </button>
+      )}
     </div>
-    {barcode && <form className="code-search" onSubmit={(e) => { e.preventDefault(); lookup(code.trim()) }}>
-      <input className="input" disabled={!!busy} aria-label="Barcode number" placeholder="UPC or EAN" inputMode="numeric" value={code} onChange={(e) => { setCode(e.target.value); setSelected(null); setError('') }} />
-      <button className="btn btn-ghost" disabled={!!busy}>Look up</button>
-    </form>}
-    {busy && <p role="status" className="scan-busy">{busy}</p>}
-    {error && <p role="alert">{error}</p>}
-    {!barcode && preview && !busy && rows.length > 0 && <>
-      {!!choices.length && <>
-        <p className="field-label">Possible matches · USDA estimates</p>
-        {choices.map((food) => <button key={food.name} className="candidate" aria-pressed={selected === food} onClick={() => { setSelected(food); setQuery('') }}>
-          <strong>{food.name}</strong><span>{food.serving} · {food.kcal} kcal · {food.protein} g protein</span>
-        </button>)}
-      </>}
-      <input type="search" className="input" aria-label="Find another food" placeholder="Find another food" value={query} onChange={(e) => setQuery(e.target.value)} />
-      {query && searchSurvey(rows, query, 5).map((f, i) => <button className="candidate" key={i} onClick={() => { setQuery(''); setSelected(f); setError('') }}>{f.name} · {f.serving}</button>)}
-      {selected && <p className="food-meta">Check the food and portion. A photo can’t measure weight or account for hidden ingredients.</p>}
-    </>}
-    {selected && <Review key={selected.name + selected.serving} food={selected} {...review} />}
-    {!busy && <button className="text-link" onClick={() => onManual({ name: labels[0] || '', code: /^([0-9]{8}|[0-9]{12,14})$/.test(code) ? code : undefined })}>Enter manually</button>}
-  </div>
+  )
 }

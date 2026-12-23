@@ -14,7 +14,9 @@ export function foodOnly({ name, kcal, protein, carbs, fat, serving, code, sourc
 }
 
 export function foodKey(food) {
-  return food.code ? String(Number(food.code)) : [food.name.toLowerCase(), food.serving, food.kcal, food.protein, food.carbs, food.fat].join('|')
+  return food.code
+    ? String(Number(food.code))
+    : [food.name.toLowerCase(), food.serving, food.kcal, food.protein, food.carbs, food.fat].join('|')
 }
 
 export function unique(foods) {
@@ -28,7 +30,12 @@ export function unique(foods) {
 }
 
 export function searchText(name) {
-  return name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+  return name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f'’]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 }
 
 export function matchFoods(foods, query) {
@@ -45,9 +52,11 @@ export function proteinPick(foods, goals, totals) {
   const gap = goals.protein - totals.protein
   if (gap <= 0) return null
   const score = (f) => [Math.max(0, gap - f.protein), Math.abs(gap - f.protein), f.kcal]
-  return foods.filter((f) => f.protein >= 5 && f.kcal > 0 && f.kcal <= goals.kcal - totals.kcal)
+  return foods
+    .filter((f) => f.protein >= 5 && f.kcal > 0 && f.kcal <= goals.kcal - totals.kcal)
     .sort((a, b) => {
-      const x = score(a), y = score(b)
+      const x = score(a),
+        y = score(b)
       return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
     })[0]
 }

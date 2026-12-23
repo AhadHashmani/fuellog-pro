@@ -8,7 +8,9 @@ function Sheet({ open, onClose, title, children }) {
   const panelRef = useRef(null)
 
   const close = useRef(onClose)
-  useEffect(() => { close.current = onClose }, [onClose])
+  useEffect(() => {
+    close.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return
@@ -20,8 +22,11 @@ function Sheet({ open, onClose, title, children }) {
       if (e.key === 'Escape') close.current()
       if (e.key !== 'Tab') return
       const panel = panelRef.current
-      const controls = [...panel.querySelectorAll('button, input, select, a[href]')].filter((el) => !el.disabled && el.offsetWidth)
-      const first = controls[0], last = controls.at(-1)
+      const controls = [...panel.querySelectorAll('button, input, select, a[href]')].filter(
+        (el) => !el.disabled && el.offsetWidth,
+      )
+      const first = controls[0],
+        last = controls.at(-1)
       if (e.shiftKey && [first, panel].includes(document.activeElement)) {
         e.preventDefault()
         last?.focus()
@@ -52,7 +57,8 @@ function Sheet({ open, onClose, title, children }) {
             exit={{ opacity: 0 }}
           />
           <motion.div
-            ref={panelRef} tabIndex={-1}
+            ref={panelRef}
+            tabIndex={-1}
             className="sheet"
             role="dialog"
             aria-modal="true"

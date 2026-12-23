@@ -30,7 +30,10 @@ function Today() {
           <p className="today-date muted">{dateLabel}</p>
           <h1 className="today-title">{DAY_NAMES[t]}</h1>
         </div>
-        <Link className="btn photo-cta today-scan" to="/app/fuel?scan=meal"><Icon name="camera" size={19} />Scan meal</Link>
+        <Link className="btn photo-cta today-scan" to="/app/fuel?scan=meal">
+          <Icon name="camera" size={19} />
+          Scan meal
+        </Link>
         <div className="today-summary">
           {session.length ? (
             <p>

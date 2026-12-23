@@ -9,11 +9,13 @@ async function initialize() {
   try {
     const files = await FilesetResolver.forVisionTasks(base + 'vision')
     for (const name of ['basics', 'dishes']) {
-      classifiers.push(await ImageClassifier.createFromOptions(files, {
-        baseOptions: { modelAssetPath: base + 'models/' + name + '.tflite', delegate: 'CPU' },
-        maxResults: 6,
-        displayNamesLocale: 'en',
-      }))
+      classifiers.push(
+        await ImageClassifier.createFromOptions(files, {
+          baseOptions: { modelAssetPath: base + 'models/' + name + '.tflite', delegate: 'CPU' },
+          maxResults: 6,
+          displayNamesLocale: 'en',
+        }),
+      )
     }
     return classifiers
   } catch (error) {

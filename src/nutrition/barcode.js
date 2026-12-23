@@ -1,4 +1,11 @@
-import { BinaryBitmap, HybridBinarizer, HTMLCanvasElementLuminanceSource, MultiFormatReader, BarcodeFormat, DecodeHintType } from '@zxing/library'
+import {
+  BinaryBitmap,
+  HybridBinarizer,
+  HTMLCanvasElementLuminanceSource,
+  MultiFormatReader,
+  BarcodeFormat,
+  DecodeHintType,
+} from '@zxing/library'
 
 export function decode(canvas) {
   const reader = new MultiFormatReader()

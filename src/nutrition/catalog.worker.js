@@ -8,17 +8,22 @@ async function download(index) {
   const bytes = await response.arrayBuffer()
   // Some static servers already apply Content-Encoding to .gz files.
   const data = new Uint8Array(bytes)
-  const text = data[0] === 31 && data[1] === 139
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-    : new TextDecoder().decode(bytes)
+  const text =
+    data[0] === 31 && data[1] === 139
+      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+      : new TextDecoder().decode(bytes)
   return text.trimEnd().split('\n')
 }
 
 function shard(index) {
-  if (!cache.has(index)) cache.set(index, download(index).catch((error) => {
-    cache.delete(index)
-    throw error
-  }))
+  if (!cache.has(index))
+    cache.set(
+      index,
+      download(index).catch((error) => {
+        cache.delete(index)
+        throw error
+      }),
+    )
   return cache.get(index)
 }
 
@@ -32,7 +37,9 @@ self.onmessage = async ({ data: { id, query, limit } }) => {
       self.postMessage({ id, foods: line ? [parseProduct(line)] : [], more: false })
       return
     }
-    const terms = searchText(query).split(' ').map((word) => word.length > 3 ? word.replace(/s$/, '') : word)
+    const terms = searchText(query)
+      .split(' ')
+      .map((word) => (word.length > 3 ? word.replace(/s$/, '') : word))
     const order = query ? (a, b) => a.rank - b.rank : (a, b) => a.line.localeCompare(b.line)
     const results = []
     let total = 0
