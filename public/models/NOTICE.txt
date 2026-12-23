@@ -1,0 +1,9 @@
+Image classifiers by Google. Apache License 2.0 (included in LICENSE.txt).
+dishes.tflite: Google AIY Vision food classifier v1, TFLite version 1
+https://www.kaggle.com/models/google/aiy/tfLite/vision-classifier-food-v1/1
+basics.tflite: MediaPipe EfficientNet Lite0, int8 version 1
+https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/int8/1/efficientnet_lite0.tflite
+The models are unmodified. They suggest visual labels only.
+Runtime libraries include MediaPipe Tasks Vision and ZXing (Apache License 2.0).
+Nutrition data is from USDA FoodData Central (public domain).
+https://fdc.nal.usda.gov/download-datasets/
